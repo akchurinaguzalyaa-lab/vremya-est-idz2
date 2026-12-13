@@ -1,0 +1,14 @@
+{
+  "name": "vremya-est",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Время есть — прототип приложения для учета домашних продуктов и сроков годности",
+  "scripts": {
+    "dev": "node server.mjs",
+    "start": "node server.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

@@ -7,7 +7,8 @@
   <title>Время есть — мои продукты</title>
   <link rel="stylesheet" href="./assets/bootstrap.min.css" />
   <link rel="stylesheet" href="./styles.css" />
-  <script src="./app.js" defer></script>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'" />
+  <script type="module" src="./app.js"></script>
 </head>
 <body>
   <div class="app-shell">
@@ -21,6 +22,7 @@
         <a class="nav-link active" href="#home" aria-current="page"><span class="nav-icon">▦</span> Обзор <span class="nav-arrow">↗</span></a>
         <a class="nav-link" href="#products"><span class="nav-icon">◫</span> Мои продукты <span id="sideCount" class="side-count">4</span></a>
         <button class="nav-link text-start nav-add" id="sideAdd" type="button"><span class="nav-icon">＋</span> Добавить продукт</button>
+      <a class="nav-link extra-nav" href="#history"><span class="nav-icon">◷</span> История</a>
       </nav>
       <div class="sidebar-bottom">
         <div class="sidebar-decoration"><span class="orbit orbit-one"></span><span class="orbit orbit-two"></span><span class="orbit orbit-three"></span><span class="sparkle">✳</span></div>
@@ -32,9 +34,10 @@
     <main class="main-content" id="home">
       <header class="topbar">
         <div class="breadcrumbs">МОЯ КУХНЯ <span> / </span> ОБЗОР</div>
-        <div class="topbar-right"><span class="today-chip" id="currentDate"></span><span class="avatar" aria-label="Мой профиль">☺</span></div>
+        <div class="topbar-right"><span class="today-chip" id="currentDate"></span><span class="avatar" aria-label="Локальные запасы">⌂</span></div>
       </header>
 
+      <div id="storageNotice" class="storage-notice" role="alert" hidden></div>
       <section class="heading-row">
         <div><p class="eyebrow"><span class="eyebrow-dot"></span> ВСЁ ПОД КОНТРОЛЕМ</p><h1>Пусть всё будет<br /><em>в своё время.</em></h1><p class="heading-description">Следи за свежестью продуктов и используй<br class="desktop-break" /> всё самое вкусное вовремя.</p></div>
         <button class="btn btn-primary add-button" id="addTop" type="button"><span class="add-plus">＋</span> Добавить продукт</button>
@@ -51,11 +54,25 @@
         </div>
       </section>
 
+      <section class="week-section" aria-labelledby="weekTitle">
+        <div class="section-heading"><div><p class="section-overline">ПЛАН НА 7 ДНЕЙ</p><h2 id="weekTitle">Неделя свежести</h2></div><button type="button" class="text-action" id="clearDay" hidden>Все даты ×</button></div>
+        <div id="weekGrid" class="week-grid" aria-label="Фильтр по дате"></div>
+      </section>
       <section class="products-section" id="products">
         <div class="section-heading"><div><p class="section-overline">ТВОИ ЗАПАСЫ</p><h2>Мои продукты <span class="title-count" id="inlineCount">04</span></h2></div><div class="section-aside">Сначала те, которые стоит использовать раньше <span>↘</span></div></div>
-        <div class="controls-row"><div class="filter-buttons" role="group" aria-label="Фильтры продуктов"><button class="btn filter-btn active" data-filter="all" aria-pressed="true">Все <span id="filterAllCount">4</span></button><button class="btn filter-btn" data-filter="soon" aria-pressed="false">Скоро</button><button class="btn filter-btn" data-filter="later" aria-pressed="false">В запасе</button></div><label class="search-box"><span aria-hidden="true">⌕</span><input class="form-control" type="search" id="searchInput" placeholder="Найти продукт" aria-label="Найти продукт" /></label></div>
-        <div id="productList" class="product-list" aria-live="polite"></div>
+        <div class="controls-row"><div class="filter-buttons" role="group" aria-label="Фильтры продуктов"><button class="btn filter-btn active" data-filter="all" aria-pressed="true">Все <span id="filterAllCount">4</span></button><button class="btn filter-btn" data-filter="soon" aria-pressed="false">Скоро</button><button class="btn filter-btn" data-filter="later" aria-pressed="false">В запасе</button><button class="btn filter-btn" data-filter="expired" aria-pressed="false">Истёк срок</button></div><label class="search-box"><span aria-hidden="true">⌕</span><input class="form-control" type="search" id="searchInput" placeholder="Найти продукт" aria-label="Найти продукт" /></label></div>
+        <p id="dayLabel" class="day-label" hidden></p><div id="productList" class="product-list" aria-live="polite"></div>
         <p class="disclaimer">Подсказка: ориентируйся на срок и условия хранения, указанные на упаковке.</p>
+      </section>
+      <section class="history-section" id="history" aria-labelledby="historyTitle">
+        <div class="section-heading"><div><p class="section-overline">МАЛЕНЬКИЕ ПОБЕДЫ</p><h2 id="historyTitle">Всё вовремя.</h2></div></div>
+        <div class="results-grid">
+          <div class="result-card"><span>Использовано вовремя</span><strong id="usedCount">0</strong><small>записей</small></div>
+          <div class="result-card"><span>Убрано после срока</span><strong id="removedCount">0</strong><small>записей</small></div>
+          <div class="result-card result-share"><span>Доля использованных вовремя</span><strong id="usedPercent">—</strong><progress id="usedProgress" max="100" value="0" aria-label="Доля использованных вовремя"></progress><small id="statsDescription">Пока нет завершённых записей</small></div>
+        </div>
+        <h3 class="history-heading">История продуктов</h3><div id="historyList" class="history-list" aria-live="polite"></div>
+        <p class="disclaimer">Записи хранятся только в этом браузере, без аккаунта и синхронизации. Используй тестовые данные. Статистика основана на твоих отметках, а не на измерении пищевых отходов.</p>
       </section>
     </main>
   </div>
@@ -68,8 +85,8 @@
         <form id="productForm" novalidate>
           <div class="modal-body custom-modal-body">
             <div id="saveError" class="field-error mb-3" role="alert" tabindex="-1" hidden>Не удалось сохранить продукт в браузере. Данные формы сохранены — попробуй ещё раз. Проверь, разрешено ли сайту хранить данные и есть ли свободное место.</div>
-            <div class="mb-3"><label for="productName" class="form-label">Название продукта <span class="required">*</span></label><input id="productName" class="form-control" type="text" placeholder="Например, йогурт" maxlength="50" required /><div id="nameError" class="field-error" hidden>Введи название продукта.</div></div>
-            <div class="mb-3"><label for="productCategory" class="form-label">Категория</label><select id="productCategory" class="form-select"><option value="Молочные">🥛 Молочные</option><option value="Овощи и зелень">🥬 Овощи и зелень</option><option value="Фрукты и ягоды">🍓 Фрукты и ягоды</option><option value="Крупы">🌾 Крупы</option><option value="Другое">🧺 Другое</option></select></div>
+            <div class="mb-3"><label for="productName" class="form-label">Название продукта <span class="required">*</span></label><input id="productName" class="form-control" type="text" placeholder="Например, йогурт" maxlength="50" required /><div id="nameError" class="field-error" hidden>Введи название от 1 до 50 символов.</div></div>
+            <div class="mb-3"><label for="productCategory" class="form-label">Категория</label><select id="productCategory" class="form-select"><option value="Молочные">🥛 Молочные</option><option value="Овощи и зелень">🥬 Овощи и зелень</option><option value="Фрукты и ягоды">🍓 Фрукты и ягоды</option><option value="Крупы">🌾 Крупы</option><option value="Другое">🧺 Другое</option></select><div id="categoryError" class="field-error" hidden>Выбери категорию.</div></div>
             <div><label for="expiryDate" class="form-label">Годен до <span class="required">*</span></label><input id="expiryDate" class="form-control" type="date" required /><div id="dateError" class="field-error" hidden>Выбери дату не раньше сегодняшнего дня.</div></div>
           </div>
           <div class="modal-footer custom-modal-footer"><button class="btn btn-outline-secondary" type="button" id="cancelModal">Отмена</button><button class="btn btn-primary save-button" type="submit">Сохранить продукт <span>↗</span></button></div>

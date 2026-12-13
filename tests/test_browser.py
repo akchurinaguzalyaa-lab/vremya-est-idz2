@@ -52,7 +52,24 @@ class BrowserTests(unittest.TestCase):
         self.go();p=self.page;self.add('Тестовое молоко',0);p.locator('.week-day').first.click();expect(self.card('Тестовое молоко')).to_be_visible();expect(p.locator('#productList .product-item')).to_have_count(1);p.locator('#clearDay').click();p.locator('#searchInput').fill('Тестовое молоко');expect(p.locator('#productList .product-item')).to_have_count(1);self.card('Тестовое молоко').get_by_role('button',name='Изменить Тестовое молоко').click();p.locator('#productName').fill('Молоко изменено');p.locator('.save-button').click();expect(self.card('Молоко изменено')).to_be_visible();self.card('Молоко изменено').get_by_role('button',name='Использовано: Молоко изменено').click();expect(self.card('Молоко изменено')).to_have_count(0);expect(p.locator('#usedCount')).to_have_text('1');expect(p.locator('#usedPercent')).to_have_text('100%');p.reload();expect(p.locator('#historyList')).to_contain_text('Молоко изменено');p.get_by_role('button',name='Восстановить Молоко изменено').click();expect(self.card('Молоко изменено')).to_be_visible();expect(p.locator('#usedPercent')).to_have_text('—')
     @unittest.skipIf(SMOKE,'extended checks only before deployment')
     def test_xss_and_storage_failure(self):
-        self.go();p=self.page;payload='<img src=x onerror=alert(1)>';self.add(payload);expect(self.card(payload)).to_be_visible();expect(p.locator('#productList img')).to_have_count(0);p.evaluate('Storage.prototype.setItem = function(){throw new Error("simulated quota")}');p.locator('#addTop').click();p.locator('#productName').fill('Не сохранится');p.locator('.save-button').click();expect(p.locator('#saveError')).to_be_visible();expect(p.locator('#modalLayer')).to_be_visible();expect(p.locator('#totalCount')).to_have_text('5');self.assertEqual(self.errors,[])
+        self.go()
+        p=self.page
+        payload='<img src=x onerror=alert(1)>'
+        self.add(payload)
+        expect(self.card(payload)).to_be_visible()
+        expect(p.locator('#productList img')).to_have_count(0)
+        p.evaluate('''() => {
+            Storage.prototype.setItem = function() {
+                throw new Error("simulated quota");
+            };
+        }''')
+        p.locator('#addTop').click()
+        p.locator('#productName').fill('Не сохранится')
+        p.locator('.save-button').click()
+        expect(p.locator('#saveError')).to_be_visible()
+        expect(p.locator('#modalLayer')).to_be_visible()
+        expect(p.locator('#totalCount')).to_have_text('5')
+        self.assertEqual(self.errors,[])
     @unittest.skipIf(SMOKE,'extended checks only before deployment')
     def test_corrupted_storage_preserved(self):
         self.go();p=self.page;p.evaluate('localStorage.setItem("vremya-est-products-v1", "{broken")');p.reload();expect(p.locator('#storageNotice')).to_be_visible();self.assertEqual(p.evaluate('localStorage.getItem("vremya-est-products-v1")'),'{broken');p.locator('#addTop').click();p.locator('#productName').fill('Нельзя перезаписать');p.locator('.save-button').click();expect(p.locator('#saveError')).to_be_visible();self.assertEqual(p.evaluate('localStorage.getItem("vremya-est-products-v1")'),'{broken')

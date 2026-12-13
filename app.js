@@ -13,7 +13,7 @@ function persist(next){
 }
 function make(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;}
 function button(text,handler,cls='text-action'){const n=make('button',cls,text);n.type='button';n.addEventListener('click',handler);return n;}
-function toast(message){clearTimeout(toastTimer);el('toastArea').replaceChildren(make('div','alert toast-message',`✓  ${message}`));toastTimer=setTimeout(()=>el('toastArea').replaceChildren(),3500);}
+function toast(message){clearTimeout(toastTimer);const messageNode=make('div','alert toast-message',`✓  ${message}`);messageNode.setAttribute('role','status');el('toastArea').replaceChildren(messageNode);toastTimer=setTimeout(()=>el('toastArea').replaceChildren(),3500);}
 function changeFilter(key){activeFilter=key;selectedDay='';render();}
 function resetFilters(){query='';el('searchInput').value='';changeFilter('all');}
 function productCard(p,today){

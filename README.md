@@ -43,3 +43,5 @@ python -m unittest discover -s tests -p "test_*.py" -v
 ## Документы
 
 `PRD.md` — исходная постановка и дополнение 0.2; `DESIGN.md` — визуальная система; `ARCHITECTURE.md` — актуальная архитектура; `SECURITY.md` — аудит; `SUBMISSION.md` — контрольный сценарий и шаблон сдачи. `concept.html` — исходный концепт (не входит в публикацию). `PUBLISH.md` — инструкция владельцу GitHub.
+
+Текущий локальный статус подготовки см. в `TEST-RESULTS.md`; фактический итог CI следует смотреть в GitHub Actions.
